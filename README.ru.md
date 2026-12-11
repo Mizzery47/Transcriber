@@ -9,7 +9,7 @@
 
 **[Скачать Transcriber.exe для Windows x64](https://github.com/Mizzery47/Transcriber/releases/latest/download/Transcriber.exe)**
 
-В Windows-релиз входит FFmpeg 9.0.2 под LGPL. [Исходники FFmpeg, патчи и тексты лицензий](https://github.com/Mizzery47/Transcriber/releases/download/v1.0.0/FFmpeg-9.0.2-source.zip).
+В Windows-релизы входит FFmpeg 9.0.2 под LGPL. [Исходники FFmpeg, патчи и тексты лицензий](https://github.com/Mizzery47/Transcriber/releases/latest/download/FFmpeg-9.0.2-source.zip).
 
 ## Как пользоваться
 
@@ -97,6 +97,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 Готовый файл появится в `dist\Transcriber.exe`.
 
 Для пересборки версии из GitHub Releases используйте [инструкцию для сборки с FFmpeg LGPL](README.md#rebuild-the-windows-release).
+
+Чтобы опубликовать новый релиз, отправьте тег вида `v1.0.1`. Процесс [Windows release](.github/workflows/windows-release.yml) соберёт и проверит программу, затем прикрепит `Transcriber.exe` и архивы с лицензиями к релизу. Ручной запуск собирает и проверяет файлы для скачивания в Actions.
 
 Для запуска из исходников без сборки выполните в PowerShell:
 

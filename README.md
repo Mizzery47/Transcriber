@@ -6,7 +6,7 @@ Transcriber is a portable Windows app that turns audio and video into text with 
 
 **[Download Transcriber.exe for Windows x64](https://github.com/Mizzery47/Transcriber/releases/latest/download/Transcriber.exe)**
 
-The Windows release bundles FFmpeg 9.0.2 under the LGPL. [FFmpeg source, patches, and license texts](https://github.com/Mizzery47/Transcriber/releases/download/v1.0.0/FFmpeg-9.0.2-source.zip).
+The Windows releases bundle FFmpeg 9.0.2 under the LGPL. [FFmpeg source, patches, and license texts](https://github.com/Mizzery47/Transcriber/releases/latest/download/FFmpeg-9.0.2-source.zip).
 
 ## Quick start
 
@@ -78,3 +78,7 @@ micromamba run -n transcriber-release python -m PyInstaller --noconfirm --clean 
 ```
 
 To build with modified FFmpeg libraries, replace the matching DLLs in the environment's `Library\bin` directory before running PyInstaller.
+
+## Publish a release
+
+Push a version tag such as `v1.0.1` to trigger [Windows release](.github/workflows/windows-release.yml). GitHub Actions builds the executable, checks model download and offline transcription of WAV and MP4, then publishes the executable and license archives. Run the workflow manually to verify a build and download the artifacts without publishing a release.
