@@ -1,96 +1,65 @@
-# Транскрибация аудио в текст с таймкодами
+# Transcriber
 
-Локальная программа (Whisper через `faster-whisper`), которая превращает mp3/wav/m4a/видео
-в текст с таймкодами. Всё считается на вашем CPU, ничего никуда не отправляется.
-Собирается в **один `Transcriber.exe`** — Python, ffmpeg и все библиотеки внутри,
-на целевом ПК ставить ничего не нужно.
+[Инструкция на русском](README.ru.md)
 
-## Как пользоваться
+Transcriber is a portable Windows app that turns audio and video into text with timestamps or subtitles. It runs Whisper on your CPU through `faster-whisper`. The app downloads the selected model on first use and processes recordings locally.
 
-1. Запустить `Transcriber.exe` (двойным кликом) — откроется окно.
-2. «Добавить файлы» или «Добавить папку», выбрать модель и язык.
-3. «Транскрибировать». Текст идёт в окно по мере распознавания, файлы кладутся
-   рядом с исходником (или в папку из поля «Сохранять в»).
+**[Download Transcriber.exe for Windows x64](https://github.com/Mizzery47/Transcriber/releases/latest/download/Transcriber.exe)**
 
-Можно перетащить аудиофайл на `Transcriber.exe` — он откроется с уже добавленным файлом.
+The Windows release bundles FFmpeg 9.0.2 under the LGPL. [FFmpeg source, patches, and license texts](https://github.com/Mizzery47/Transcriber/releases/download/v1.0.0/FFmpeg-9.0.2-source.zip).
 
-### Что можно скармливать
+## Quick start
 
-Аудио: `mp3`, `wav`, `m4a`, `aac`, `ogg`, `opus`, `flac`, `wma`, `amr` и прочее.
+1. Open `Transcriber.exe`. The desktop interface is in Russian.
+2. Click **Добавить файлы** (Add files) or **Добавить папку** (Add folder). You can also drag a recording onto the executable.
+3. Select a model and a language, then click **Транскрибировать** (Transcribe).
+4. Find the results next to the original recording or in the folder selected under **Сохранять в** (Save to).
 
-Видео: `mp4`, `mkv`, `mov`, `avi`, `webm`, `wmv`, `flv`, `ts`, `mpg` — звуковая дорожка
-вытаскивается встроенным ffmpeg, отдельно конвертировать ничего не нужно.
+The app handles common audio formats such as MP3, WAV, M4A, and FLAC, as well as video formats such as MP4, MKV, and MOV. It extracts the audio track from video using the bundled FFmpeg libraries.
 
-### Форматы вывода
+| Output | File |
+|---|---|
+| Text with timestamps | `recording.txt` |
+| SubRip subtitles | `recording.srt` |
+| WebVTT subtitles | `recording.vtt` |
+| Plain text | `recording.plain.txt` |
 
-| Формат | Файл | Содержимое |
+## Models and offline use
+
+| Model | Download size | When to use it |
 |---|---|---|
-| TXT с таймкодами | `имя.txt` | `[00:01:23 - 00:01:26] текст реплики` |
-| SRT | `имя.srt` | обычные субтитры для плееров |
-| WebVTT | `имя.vtt` | субтитры для веба |
-| TXT сплошным текстом | `имя.plain.txt` | без таймкодов, одним куском |
+| `tiny` | ~75 MB | Fast previews |
+| `base` | ~145 MB | Clear recordings |
+| `small` | ~490 MB | Default balance of speed and accuracy |
+| `medium` | ~1.5 GB | Higher accuracy, especially for Russian |
+| `large-v3-turbo` | ~1.6 GB | Near-large accuracy with faster decoding |
+| `large-v3` | ~3.1 GB | Highest accuracy among the available models |
 
-### Модели
+Models are normally saved in `models\<model-name>` next to the executable. For an offline PC, copy the executable and the downloaded model folder together. To download a model in advance, run this command in PowerShell.
 
-| Модель | Размер | Комментарий |
-|---|---|---|
-| `tiny` | ~75 МБ | быстро, много ошибок |
-| `base` | ~145 МБ | только для чистой записи |
-| `small` | ~490 МБ | разумный баланс, стоит по умолчанию |
-| `medium` | ~1.5 ГБ | заметно точнее на русском |
-| `large-v3-turbo` | ~1.6 ГБ | качество почти как large, скорость в разы выше |
-| `large-v3` | ~3.1 ГБ | максимум качества, медленно |
-
-Модель скачивается один раз в папку `models\<название>` рядом с exe.
-Дальше интернет не нужен.
-
-## Перенос на другой компьютер
-
-Скопировать `Transcriber.exe` и папку `models` (целиком или только нужную модель).
-Больше ничего: ни Python, ни ffmpeg, ни VC++ Redistributable.
-
-Если на том ПК есть интернет, хватит одного `Transcriber.exe` — выбранная модель
-скачается при первой транскрибации.
-
-Заранее скачать модель:
-
-```bash
-Transcriber.exe --download medium
+```powershell
+.\Transcriber.exe --download medium
 ```
 
-## Консольный режим
+## Command line
 
-```bash
-Transcriber.exe --cli "C:\audio\lecture.mp3" -m medium -l ru -f txt srt
+```powershell
+.\Transcriber.exe --cli "C:\audio\lecture.mp3" -m medium -l en -f txt srt
 ```
 
-Основные ключи:
+Omit `-l` for automatic language detection. Pass a directory to process supported files recursively, or use `-o` to choose an output directory. Run `.\Transcriber.exe --help` for all options.
 
-- `-m, --model` — модель (`tiny`…`large-v3`)
-- `-l, --language` — `ru`, `en`, …; без ключа язык определяется сам
-- `-f, --formats` — `txt` (с таймкодами), `srt`, `vtt`, `plain`
-- `-o, --out-dir` — куда складывать результат
-- `--no-vad` — не отсекать тишину (иногда помогает на тихих записях)
-- `--beam-size 8` — точнее, но медленнее (по умолчанию 5)
-- `--threads 8` — сколько ядер занять (по умолчанию все)
-- `--compute-type float32` — точнее и медленнее, чем `int8` по умолчанию
-- `--prompt "MikroTik, BGP, OSPF"` — подсказать модели термины и имена
+## Build from source
 
-Можно указать папку вместо файла — обработается всё аудио внутри неё, включая вложенные.
-
-## Сборка и запуск из исходников
-
-Для сборки на Windows нужен Python 3.10 или новее с Tkinter. Сборка проверена на
-Python 3.13 x64. Скрипт создаёт `.venv` и устанавливает зависимости из
-`requirements.txt` при каждом запуске.
+Use Python 3.10 or later with Tkinter on Windows. The build was tested with Python 3.13 x64. From the repository root, run the build script in PowerShell.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-Готовый файл появится в `dist\Transcriber.exe`.
+The script creates `.venv`, installs the requirements, and builds `dist\Transcriber.exe` using [Transcriber.spec](Transcriber.spec).
 
-Для запуска из исходников без сборки выполните в PowerShell:
+To run directly from source, use these commands.
 
 ```powershell
 python -m venv .venv
@@ -98,16 +67,14 @@ python -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-## Структура
+## Rebuild the Windows release
 
-- `main.py` — точка входа, разбор аргументов, консольный режим
-- `transcriber/core.py` — загрузка модели, распознавание, запись форматов
-- `transcriber/gui.py` — окно программы
-- `Transcriber.spec` — конфигурация PyInstaller
+The download uses the LGPL variant of FFmpeg from conda-forge. To build with this variant, run the following from the repository root with Micromamba available on `PATH`.
 
-### Про CRT в спеке
+```powershell
+micromamba create -y -n transcriber-release -c conda-forge "python=3.13" "av=18.1.0" "ffmpeg=9.0.2=lgpl_he33496b_808" pip tk
+micromamba run -n transcriber-release python -m pip install -r requirements.txt
+micromamba run -n transcriber-release python -m PyInstaller --noconfirm --clean Transcriber.spec
+```
 
-`Transcriber.spec` подменяет `MSVCP140.dll` и соседние CRT-библиотеки на копии из
-`System32`. Без этого PyInstaller кладёт в сборку версию 14.16 (VS2017), с которой
-`ctranslate2.dll` падает с access violation при загрузке модели. Заодно это снимает
-требование установленного VC++ Redistributable на целевом ПК.
+To build with modified FFmpeg libraries, replace the matching DLLs in the environment's `Library\bin` directory before running PyInstaller.
