@@ -1,0 +1,14 @@
+.venv/
+build/
+dist/
+models/
+__pycache__/
+*.pyc
+settings.json
+.env
+.env.*
+*.plain.txt
+*.srt
+*.vtt
+*.log
+/docs/diarization-notes.md
