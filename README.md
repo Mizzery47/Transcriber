@@ -72,7 +72,7 @@ python -m venv .venv
 The download uses the LGPL variant of FFmpeg from conda-forge. To build with this variant, run the following from the repository root with Micromamba available on `PATH`.
 
 ```powershell
-micromamba create -y -n transcriber-release -c conda-forge "python=3.13" "av=18.1.0" "ffmpeg=9.0.2=lgpl_he33496b_808" pip tk
+micromamba create -y -n transcriber-release -c conda-forge "python=3.13" "av=18.1.0" "ffmpeg=9.0.2=lgpl_he33496b_808" "libblas=*=*openblas" pip tk
 micromamba run -n transcriber-release python -m pip install -r requirements.txt
 micromamba run -n transcriber-release python -m PyInstaller --noconfirm --clean Transcriber.spec
 ```
